@@ -1,0 +1,250 @@
+<UserControl x:Class="NamaaFinance.App.Views.SubscriptionsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="14" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Top Patient Header Bar -->
+        <Border Grid.Row="0" Style="{StaticResource CardBorderStyle}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="260" />
+                    <ColumnDefinition Width="14" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="14" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="14" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0">
+                    <TextBlock Text="اختر المريض" Style="{StaticResource FieldLabelStyle}" />
+                    <ComboBox ItemsSource="{Binding Patients}"
+                              SelectedItem="{Binding SelectedPatient, Mode=TwoWay}"
+                              DisplayMemberPath="FullName"
+                              IsTextSearchEnabled="True"
+                              TextSearch.TextPath="FullName" />
+                </StackPanel>
+
+                <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                    <TextBlock Text="بيانات الحالة المختارة" Style="{StaticResource FieldLabelStyle}" />
+                    <TextBlock Text="{Binding SelectedPatientHeader}" FontWeight="Bold" FontSize="14" Foreground="{StaticResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+
+                <Border Grid.Column="3" Background="#ECFDF5" CornerRadius="6" Padding="14,8" VerticalAlignment="Center">
+                    <StackPanel>
+                        <TextBlock Text="إجمالي المدفوع" FontSize="11" Foreground="#047857" />
+                        <TextBlock Text="{Binding PatientTotalPaid, StringFormat=N2}" FontSize="15" FontWeight="Bold" Foreground="#047857" />
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="5" Background="#FFF1F2" CornerRadius="6" Padding="14,8" VerticalAlignment="Center">
+                    <StackPanel>
+                        <TextBlock Text="إجمالي الباقي" FontSize="11" Foreground="#BE123C" />
+                        <TextBlock Text="{Binding PatientTotalRemaining, StringFormat=N2}" FontSize="15" FontWeight="Bold" Foreground="#BE123C" />
+                    </StackPanel>
+                </Border>
+
+                <Button Grid.Column="7"
+                        Content="العودة للمرضى"
+                        Style="{StaticResource SecondaryButtonStyle}"
+                        Command="{Binding BackToPatientsCommand}"
+                        VerticalAlignment="Center" />
+            </Grid>
+        </Border>
+
+        <!-- List + Form -->
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="1.25*" />
+                <ColumnDefinition Width="16" />
+                <ColumnDefinition Width="1*" MinWidth="420" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Subscriptions DataGrid -->
+            <Border Grid.Column="0" Style="{StaticResource CardBorderStyle}">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Top" Text="سجل اشتراكات المريض" Style="{StaticResource SectionTitleStyle}" Margin="0,0,0,12" />
+                    <Border DockPanel.Dock="Top"
+                            Background="#FFFBEB"
+                            BorderBrush="#FDE68A"
+                            BorderThickness="1"
+                            CornerRadius="6"
+                            Padding="10,8"
+                            Margin="0,0,0,10"
+                            Visibility="{Binding HasNoPatients, Converter={StaticResource BoolToVis}}">
+                        <TextBlock Text="لا يوجد مرضى نشطون حالياً — أضف مريضاً من شاشة المرضى أولاً لتتمكن من تسجيل الاشتراكات."
+                                   Foreground="#B45309"
+                                   TextWrapping="Wrap"
+                                   FontWeight="SemiBold" />
+                    </Border>
+                    <DataGrid ItemsSource="{Binding Subscriptions}"
+                              SelectedItem="{Binding SelectedSubscriptionItem, Mode=TwoWay}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="#" Binding="{Binding Subscription.Id}" Width="50" />
+                            <DataGridTextColumn Header="النوع" Binding="{Binding Subscription.TypeDisplayName}" Width="65" />
+                            <DataGridTextColumn Header="البداية" Binding="{Binding Subscription.StartDate, StringFormat=yyyy-MM-dd}" Width="95" />
+                            <DataGridTextColumn Header="النهاية" Binding="{Binding Subscription.EndDate, StringFormat=yyyy-MM-dd}" Width="95" />
+                            <DataGridTextColumn Header="اعتذار" Binding="{Binding Subscription.ExcuseDays}" Width="58" />
+                            <DataGridTextColumn Header="النهاية بعد" Binding="{Binding Subscription.ExtendedEndDate, StringFormat=yyyy-MM-dd}" Width="95" />
+                            <DataGridTextColumn Header="مدفوع" Binding="{Binding Subscription.PaidAmount, StringFormat=N2}" Width="80" />
+                            <DataGridTextColumn Header="باقي" Binding="{Binding Subscription.RemainingAmount, StringFormat=N2}" Width="80" />
+                            <DataGridTemplateColumn Header="الحالة" Width="95">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Border Background="{Binding Status, Converter={StaticResource SubStatusBrushConv}}"
+                                                CornerRadius="4"
+                                                Padding="6,2"
+                                                HorizontalAlignment="Left">
+                                            <TextBlock Text="{Binding StatusLabel}"
+                                                       Foreground="{Binding Status, Converter={StaticResource SubStatusBrushConv}, ConverterParameter=Fg}"
+                                                       FontWeight="SemiBold"
+                                                       FontSize="11.5" />
+                                        </Border>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTextColumn Header="الاستقبال" Binding="{Binding Subscription.ReceptionistName}" Width="95" />
+                            <DataGridTextColumn Header="ملاحظات" Binding="{Binding Subscription.Notes}" Width="*" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </Border>
+
+            <!-- Subscription Form -->
+            <Border Grid.Column="2" Style="{StaticResource CardBorderStyle}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="{Binding FormHeaderText}" Style="{StaticResource CardTitleStyle}" Margin="0" VerticalAlignment="Center" />
+                            <Button Grid.Column="1" Content="+ اشتراك جديد" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding NewSubscriptionCommand}" Height="30" Padding="12,0" />
+                        </Grid>
+
+                        <Border Background="#FEF2F2"
+                                BorderBrush="#FECACA"
+                                BorderThickness="1"
+                                CornerRadius="6"
+                                Padding="10,8"
+                                Margin="0,0,0,12"
+                                Visibility="{Binding ErrorMessage, Converter={StaticResource StringToVis}}">
+                            <TextBlock Text="{Binding ErrorMessage}" Foreground="{StaticResource DangerBrush}" TextWrapping="Wrap" FontWeight="SemiBold" />
+                        </Border>
+
+                        <Border Background="#F8FAFC" BorderBrush="{StaticResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="10" Margin="0,0,0,10">
+                            <StackPanel>
+                                <TextBlock Text="نوع الاشتراك *" Style="{StaticResource FieldLabelStyle}" />
+                                <UniformGrid Columns="2">
+                                    <RadioButton GroupName="SubType" Content="عادي" IsChecked="{Binding IsRegularType}" />
+                                    <RadioButton GroupName="SubType" Content="مكثف" IsChecked="{Binding IsIntensiveType}" />
+                                </UniformGrid>
+                            </StackPanel>
+                        </Border>
+
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="10" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="بداية الاشتراك *" Style="{StaticResource FieldLabelStyle}" />
+                                <DatePicker SelectedDate="{Binding StartDate, UpdateSourceTrigger=PropertyChanged}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="نهاية الاشتراك *" Style="{StaticResource FieldLabelStyle}" />
+                                <DatePicker SelectedDate="{Binding EndDate, UpdateSourceTrigger=PropertyChanged}" />
+                            </StackPanel>
+                        </Grid>
+
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="0.8*" />
+                                <ColumnDefinition Width="10" />
+                                <ColumnDefinition Width="1.2*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="الاعتذارات (أيام)" Style="{StaticResource FieldLabelStyle}" />
+                                <TextBox Text="{Binding ExcuseDaysText, UpdateSourceTrigger=PropertyChanged}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="النهاية بعد الاعتذارات *" Style="{StaticResource FieldLabelStyle}" />
+                                <DatePicker SelectedDate="{Binding ExtendedEndDate, UpdateSourceTrigger=PropertyChanged}"
+                                            IsEnabled="{Binding IsManualExtendedEndEnabled}" />
+                            </StackPanel>
+                        </Grid>
+
+                        <CheckBox Content="حساب النهاية بعد الاعتذارات تلقائياً (النهاية + أيام الاعتذارات)"
+                                  IsChecked="{Binding AutoCalculateExtendedEnd}"
+                                  Margin="0,0,0,12" />
+
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="10" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="المدفوع *" Style="{StaticResource FieldLabelStyle}" />
+                                <TextBox Text="{Binding PaidAmountText, UpdateSourceTrigger=PropertyChanged}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="الباقي *" Style="{StaticResource FieldLabelStyle}" />
+                                <TextBox Text="{Binding RemainingAmountText, UpdateSourceTrigger=PropertyChanged}" />
+                            </StackPanel>
+                        </Grid>
+
+                        <Border Background="{StaticResource PrimarySoftBrush}"
+                                BorderBrush="{StaticResource SubtleBorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="6"
+                                Padding="10,7"
+                                Margin="0,0,0,10">
+                            <DockPanel>
+                                <TextBlock Text="إجمالي قيمة الاشتراك:" Foreground="{StaticResource TextSecondaryBrush}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                <TextBlock Text="{Binding FormTotalAmount, StringFormat={}{0:N2} ج.م}"
+                                           Foreground="{StaticResource PrimaryBrush}"
+                                           FontWeight="Bold"
+                                           FontSize="14"
+                                           HorizontalAlignment="Right" />
+                            </DockPanel>
+                        </Border>
+
+                        <TextBlock Text="موظف الاستقبال *" Style="{StaticResource FieldLabelStyle}" />
+                        <TextBox Text="{Binding ReceptionistName, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,10" />
+
+                        <TextBlock Text="ملاحظات" Style="{StaticResource FieldLabelStyle}" />
+                        <TextBox Text="{Binding Notes, UpdateSourceTrigger=PropertyChanged}"
+                                 Style="{StaticResource MultilineTextBoxStyle}"
+                                 Margin="0,0,0,8" />
+
+                        <TextBlock Text="{Binding AuditInfo}"
+                                   FontSize="11"
+                                   Foreground="{StaticResource TextSecondaryBrush}"
+                                   TextWrapping="Wrap"
+                                   Margin="0,0,0,12"
+                                   Visibility="{Binding AuditInfo, Converter={StaticResource StringToVis}}" />
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="10" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Button Grid.Column="0" Content="{Binding SaveButtonText}" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding SaveCommand}" />
+                            <Button Grid.Column="2" Content="حذف الاشتراك" Style="{StaticResource DangerButtonStyle}" Command="{Binding DeleteCommand}" Padding="16,0" />
+                        </Grid>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

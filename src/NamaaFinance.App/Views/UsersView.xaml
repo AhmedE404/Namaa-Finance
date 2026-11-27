@@ -1,0 +1,89 @@
+<UserControl x:Class="NamaaFinance.App.Views.UsersView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:NamaaFinance.App.Controls">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="1.15*" />
+            <ColumnDefinition Width="16" />
+            <ColumnDefinition Width="1*" MinWidth="400" />
+        </Grid.ColumnDefinitions>
+
+        <Border Grid.Column="0" Style="{StaticResource CardBorderStyle}">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Top" Text="المستخدمون والصلاحيات" Style="{StaticResource SectionTitleStyle}" Margin="0,0,0,12" />
+                <DataGrid ItemsSource="{Binding Users}" SelectedItem="{Binding SelectedUser, Mode=TwoWay}">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="اسم المستخدم" Binding="{Binding Username}" Width="120" />
+                        <DataGridTextColumn Header="الاسم الظاهر" Binding="{Binding DisplayName}" Width="140" />
+                        <DataGridTextColumn Header="الصلاحيات" Binding="{Binding RoleSummary}" Width="*" />
+                        <DataGridTextColumn Header="الحالة" Binding="{Binding IsActive, Converter={StaticResource ActiveStateConv}}" Width="75" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </DockPanel>
+        </Border>
+
+        <Border Grid.Column="2" Style="{StaticResource CardBorderStyle}">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+                    <Grid Margin="0,0,0,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="{Binding FormHeaderText}" Style="{StaticResource CardTitleStyle}" Margin="0" VerticalAlignment="Center" />
+                        <Button Grid.Column="1" Content="+ مستخدم جديد" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding NewUserCommand}" Height="30" Padding="12,0" />
+                    </Grid>
+
+                    <Border Background="#FEF2F2"
+                            BorderBrush="#FECACA"
+                            BorderThickness="1"
+                            CornerRadius="6"
+                            Padding="10,8"
+                            Margin="0,0,0,12"
+                            Visibility="{Binding ErrorMessage, Converter={StaticResource StringToVis}}">
+                        <TextBlock Text="{Binding ErrorMessage}" Foreground="{StaticResource DangerBrush}" TextWrapping="Wrap" FontWeight="SemiBold" />
+                    </Border>
+
+                    <TextBlock Text="اسم المستخدم *" Style="{StaticResource FieldLabelStyle}" />
+                    <TextBox Text="{Binding Username, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,10" />
+
+                    <TextBlock Text="الاسم الظاهر (للاستقبال والتقارير)" Style="{StaticResource FieldLabelStyle}" />
+                    <TextBox Text="{Binding DisplayName, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,10" />
+
+                    <TextBlock Text="{Binding PasswordHintText}" Style="{StaticResource FieldLabelStyle}" />
+                    <controls:PasswordInputBox Password="{Binding Password}" Margin="0,0,0,10" />
+
+                    <TextBlock Text="تأكيد كلمة المرور" Style="{StaticResource FieldLabelStyle}" />
+                    <controls:PasswordInputBox Password="{Binding ConfirmPassword}" Margin="0,0,0,12" />
+
+                    <Border Background="#F8FAFC" BorderBrush="{StaticResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,0,0,12">
+                        <StackPanel>
+                            <CheckBox Content="مشرف (كامل الصلاحيات)" IsChecked="{Binding IsAdmin}" FontWeight="Bold" Margin="0,0,0,10" />
+                            <TextBlock Text="الصلاحيات التفصيلية:" Style="{StaticResource FieldLabelStyle}" />
+                            <CheckBox Content="المرضى والملفات" IsChecked="{Binding CanPatients}" IsEnabled="{Binding AreGranularPermissionsEnabled}" Margin="0,3" />
+                            <CheckBox Content="الاشتراكات والمدفوعات" IsChecked="{Binding CanSubscriptions}" IsEnabled="{Binding AreGranularPermissionsEnabled}" Margin="0,3" />
+                            <CheckBox Content="التقارير المالية" IsChecked="{Binding CanReports}" IsEnabled="{Binding AreGranularPermissionsEnabled}" Margin="0,3" />
+                            <CheckBox Content="إدارة المستخدمين" IsChecked="{Binding CanUserManagement}" IsEnabled="{Binding AreGranularPermissionsEnabled}" Margin="0,3" />
+                        </StackPanel>
+                    </Border>
+
+                    <CheckBox Content="الحساب نشط (مسموح بتسجيل الدخول)"
+                              IsChecked="{Binding IsActive}"
+                              Visibility="{Binding IsEditMode, Converter={StaticResource BoolToVis}}"
+                              Margin="0,0,0,14" />
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="10" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Button Grid.Column="0" Content="{Binding SaveButtonText}" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding SaveCommand}" />
+                        <Button Grid.Column="2" Content="حذف" Style="{StaticResource DangerButtonStyle}" Command="{Binding DeleteCommand}" Padding="16,0" />
+                    </Grid>
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+    </Grid>
+</UserControl>

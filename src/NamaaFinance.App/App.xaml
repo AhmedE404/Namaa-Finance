@@ -1,0 +1,21 @@
+<Application x:Class="NamaaFinance.App.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:conv="clr-namespace:NamaaFinance.App.Converters"
+             ShutdownMode="OnExplicitShutdown">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Styles/Theme.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+
+            <conv:BoolToVisibilityConverter x:Key="BoolToVis" />
+            <conv:StringToVisibilityConverter x:Key="StringToVis" />
+            <conv:ClinicShiftDisplayConverter x:Key="ShiftDisplayConv" />
+            <conv:SubscriptionTypeDisplayConverter x:Key="SubTypeDisplayConv" />
+            <conv:ActiveStateTextConverter x:Key="ActiveStateConv" />
+            <conv:ArchivedStateTextConverter x:Key="ArchivedStateConv" />
+            <conv:SubscriptionStatusBrushConverter x:Key="SubStatusBrushConv" />
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

@@ -1,0 +1,234 @@
+<UserControl x:Class="NamaaFinance.App.Views.PatientsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="1.15*" />
+            <ColumnDefinition Width="16" />
+            <ColumnDefinition Width="1*" MinWidth="440" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Patients List & Filters -->
+        <Border Grid.Column="0" Style="{StaticResource CardBorderStyle}">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+                    <Grid Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="سجل المرضى والحالات" Style="{StaticResource SectionTitleStyle}" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="1" Text="{Binding PatientsCountText}" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" FontWeight="SemiBold" />
+                    </Grid>
+
+                    <Grid Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="10" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="10" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBox Grid.Column="0"
+                                 Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                                 Tag="ابحث بالاسم أو رقم الملف أو الموبايل..."
+                                 ToolTip="ابحث بالاسم أو رقم الملف أو رقم الموبايل" />
+                        <CheckBox Grid.Column="2"
+                                  Content="عرض المؤرشفين"
+                                  IsChecked="{Binding IncludeArchived}"
+                                  VerticalAlignment="Center" />
+                        <Button Grid.Column="4"
+                                Content="تحديث"
+                                Style="{StaticResource SecondaryButtonStyle}"
+                                Command="{Binding RefreshCommand}" />
+                    </Grid>
+
+                    <WrapPanel>
+                        <TextBlock Text="تصفية الشيفت:" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,10,0" />
+                        <RadioButton GroupName="ShiftFilter" Content="الكل" IsChecked="{Binding IsFilterAll}" Margin="0,0,12,0" VerticalAlignment="Center" />
+                        <RadioButton GroupName="ShiftFilter" Content="سبت صباحي (س ص)" IsChecked="{Binding IsFilterSatMorning}" Margin="0,0,12,0" VerticalAlignment="Center" />
+                        <RadioButton GroupName="ShiftFilter" Content="سبت مسائي (س م)" IsChecked="{Binding IsFilterSatEvening}" Margin="0,0,12,0" VerticalAlignment="Center" />
+                        <RadioButton GroupName="ShiftFilter" Content="أحد صباحي (ح ص)" IsChecked="{Binding IsFilterSunMorning}" Margin="0,0,12,0" VerticalAlignment="Center" />
+                        <RadioButton GroupName="ShiftFilter" Content="أحد مسائي (ح م)" IsChecked="{Binding IsFilterSunEvening}" VerticalAlignment="Center" />
+                    </WrapPanel>
+                </StackPanel>
+
+                <DataGrid ItemsSource="{Binding Patients}"
+                          SelectedItem="{Binding SelectedPatient, Mode=TwoWay}">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="رقم الملف" Binding="{Binding FileNumber}" Width="85" />
+                        <DataGridTextColumn Header="الاسم" Binding="{Binding FullName}" Width="1.3*" />
+                        <DataGridTextColumn Header="الموبايل 1" Binding="{Binding Mobile1}" Width="115" />
+                        <DataGridTextColumn Header="الشيفت" Binding="{Binding ShiftShortCode}" Width="65" />
+                        <DataGridTextColumn Header="اللائحة" Binding="{Binding TariffRegulation}" Width="85" />
+                        <DataGridTextColumn Header="الجلسات" Binding="{Binding SessionTypesSummary}" Width="1.2*" />
+                        <DataGridTextColumn Header="الحالة" Binding="{Binding IsArchived, Converter={StaticResource ArchivedStateConv}}" Width="72" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </DockPanel>
+        </Border>
+
+        <!-- Patient Form -->
+        <Border Grid.Column="2" Style="{StaticResource CardBorderStyle}">
+            <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,4,0">
+                <StackPanel>
+                    <Grid Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="{Binding FormHeaderText}" Style="{StaticResource CardTitleStyle}" Margin="0" VerticalAlignment="Center" />
+                        <Button Grid.Column="1" Content="+ مريض جديد" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding NewPatientCommand}" Height="30" Padding="12,0" />
+                    </Grid>
+
+                    <Border Background="#FEF2F2"
+                            BorderBrush="#FECACA"
+                            BorderThickness="1"
+                            CornerRadius="6"
+                            Padding="10,8"
+                            Margin="0,0,0,12"
+                            Visibility="{Binding ErrorMessage, Converter={StaticResource StringToVis}}">
+                        <TextBlock Text="{Binding ErrorMessage}" Foreground="{StaticResource DangerBrush}" TextWrapping="Wrap" FontWeight="SemiBold" />
+                    </Border>
+
+                    <Border Background="#FFFBEB"
+                            BorderBrush="#FDE68A"
+                            BorderThickness="1"
+                            CornerRadius="6"
+                            Padding="10,8"
+                            Margin="0,0,0,12"
+                            Visibility="{Binding IsSelectedPatientArchived, Converter={StaticResource BoolToVis}}">
+                        <TextBlock Text="هذا الملف مؤرشف حالياً؛ يمكنك استعادته من الأرشيف لإضافة اشتراكات جديدة."
+                                   Foreground="#B45309"
+                                   TextWrapping="Wrap"
+                                   FontWeight="SemiBold" />
+                    </Border>
+
+                    <Grid Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="2*" />
+                            <ColumnDefinition Width="10" />
+                            <ColumnDefinition Width="1*" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="الاسم الكامل *" Style="{StaticResource FieldLabelStyle}" />
+                            <TextBox Text="{Binding FullName, UpdateSourceTrigger=PropertyChanged}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Text="رقم الملف *" Style="{StaticResource FieldLabelStyle}" />
+                            <TextBox Text="{Binding FileNumber, UpdateSourceTrigger=PropertyChanged}" />
+                        </StackPanel>
+                    </Grid>
+
+                    <Grid Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="10" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="10" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="الموبايل 1 *" Style="{StaticResource FieldLabelStyle}" />
+                            <TextBox Text="{Binding Mobile1, UpdateSourceTrigger=PropertyChanged}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Text="الموبايل 2" Style="{StaticResource FieldLabelStyle}" />
+                            <TextBox Text="{Binding Mobile2, UpdateSourceTrigger=PropertyChanged}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="4">
+                            <TextBlock Text="الأرضي" Style="{StaticResource FieldLabelStyle}" />
+                            <TextBox Text="{Binding Landline, UpdateSourceTrigger=PropertyChanged}" />
+                        </StackPanel>
+                    </Grid>
+
+                    <Grid Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="10" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="10" />
+                            <ColumnDefinition Width="1.2*" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="اللائحة *" Style="{StaticResource FieldLabelStyle}" />
+                            <TextBox Text="{Binding TariffRegulation, UpdateSourceTrigger=PropertyChanged}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Text="تاريخ الميلاد *" Style="{StaticResource FieldLabelStyle}" />
+                            <DatePicker SelectedDate="{Binding BirthDate, UpdateSourceTrigger=PropertyChanged}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="4">
+                            <TextBlock Text="العنوان *" Style="{StaticResource FieldLabelStyle}" />
+                            <TextBox Text="{Binding Address, UpdateSourceTrigger=PropertyChanged}" />
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Shift -->
+                    <Border Background="#F8FAFC" BorderBrush="{StaticResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="10" Margin="0,0,0,10">
+                        <StackPanel>
+                            <TextBlock Text="الشيفت *" Style="{StaticResource FieldLabelStyle}" />
+                            <UniformGrid Columns="2">
+                                <RadioButton GroupName="FormShift" Content="س ص — سبت صباحي" IsChecked="{Binding IsFormShiftSatMorning}" Margin="0,3" />
+                                <RadioButton GroupName="FormShift" Content="س م — سبت مسائي" IsChecked="{Binding IsFormShiftSatEvening}" Margin="0,3" />
+                                <RadioButton GroupName="FormShift" Content="ح ص — أحد صباحي" IsChecked="{Binding IsFormShiftSunMorning}" Margin="0,3" />
+                                <RadioButton GroupName="FormShift" Content="ح م — أحد مسائي" IsChecked="{Binding IsFormShiftSunEvening}" Margin="0,3" />
+                            </UniformGrid>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Session Types -->
+                    <Border Background="#F8FAFC" BorderBrush="{StaticResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="10" Margin="0,0,0,10">
+                        <StackPanel>
+                            <TextBlock Text="أنواع الجلسات المطلوبة *" Style="{StaticResource FieldLabelStyle}" />
+                            <ItemsControl ItemsSource="{Binding SessionOptions}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <UniformGrid Columns="2" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <CheckBox Content="{Binding DisplayName}"
+                                                  IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                                  Margin="0,3" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+
+                    <TextBlock Text="ملاحظات عامة" Style="{StaticResource FieldLabelStyle}" />
+                    <TextBox Text="{Binding Notes, UpdateSourceTrigger=PropertyChanged}"
+                             Style="{StaticResource MultilineTextBoxStyle}"
+                             Margin="0,0,0,8" />
+
+                    <TextBlock Text="{Binding AuditInfo}"
+                               FontSize="11"
+                               Foreground="{StaticResource TextSecondaryBrush}"
+                               TextWrapping="Wrap"
+                               Margin="0,0,0,10"
+                               Visibility="{Binding AuditInfo, Converter={StaticResource StringToVis}}" />
+
+                    <Button Content="إدارة اشتراكات هذا المريض"
+                            Style="{StaticResource PrimaryButtonStyle}"
+                            Command="{Binding OpenSubscriptionsCommand}"
+                            Margin="0,0,0,8" />
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="1.4*" />
+                            <ColumnDefinition Width="8" />
+                            <ColumnDefinition Width="1*" />
+                            <ColumnDefinition Width="8" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Button Grid.Column="0" Content="{Binding SaveButtonText}" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding SaveCommand}" />
+                        <Button Grid.Column="2" Content="{Binding ArchiveButtonText}" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding ArchiveToggleCommand}" />
+                        <Button Grid.Column="4" Content="حذف" Style="{StaticResource DangerButtonStyle}" Command="{Binding DeleteCommand}" Padding="14,0" />
+                    </Grid>
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+    </Grid>
+</UserControl>

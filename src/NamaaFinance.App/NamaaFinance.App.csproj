@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>NamaaFinance</AssemblyName>
+    <RootNamespace>NamaaFinance.App</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\NamaaFinance.Core\NamaaFinance.Core.csproj" />
+    <ProjectReference Include="..\NamaaFinance.Data\NamaaFinance.Data.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,62 @@
+<UserControl x:Class="NamaaFinance.App.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel MaxWidth="760" HorizontalAlignment="Left">
+            <TextBlock Text="النسخ الاحتياطي وإعدادات النظام" Style="{StaticResource SectionTitleStyle}" Margin="0,0,0,14" />
+
+            <Border Background="#FEF2F2"
+                    BorderBrush="#FECACA"
+                    BorderThickness="1"
+                    CornerRadius="6"
+                    Padding="10,8"
+                    Margin="0,0,0,12"
+                    Visibility="{Binding ErrorMessage, Converter={StaticResource StringToVis}}">
+                <TextBlock Text="{Binding ErrorMessage}" Foreground="{StaticResource DangerBrush}" TextWrapping="Wrap" FontWeight="SemiBold" />
+            </Border>
+
+            <!-- Clinic Settings -->
+            <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,14">
+                <StackPanel>
+                    <TextBlock Text="إعدادات العيادة" Style="{StaticResource CardTitleStyle}" />
+
+                    <TextBlock Text="اسم العيادة / المركز" Style="{StaticResource FieldLabelStyle}" />
+                    <TextBox Text="{Binding ClinicName, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,12" />
+
+                    <TextBlock Text="عدد أيام التنبيه قبل انتهاء الاشتراك (1 إلى 90 يوماً)" Style="{StaticResource FieldLabelStyle}" />
+                    <TextBox Text="{Binding WarningDaysText, UpdateSourceTrigger=PropertyChanged}" Width="160" HorizontalAlignment="Left" Margin="0,0,0,14" />
+
+                    <Button Content="حفظ الإعدادات" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding SaveCommand}" Width="160" HorizontalAlignment="Left" />
+                </StackPanel>
+            </Border>
+
+            <!-- Database Backup & Restore -->
+            <Border Style="{StaticResource CardBorderStyle}">
+                <StackPanel>
+                    <TextBlock Text="قاعدة البيانات والنسخ الاحتياطي" Style="{StaticResource CardTitleStyle}" />
+
+                    <TextBlock Text="مسار ملف قاعدة البيانات المحلي (SQLite):" Style="{StaticResource FieldLabelStyle}" />
+                    <Grid Margin="0,0,0,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="10" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBox Grid.Column="0" Text="{Binding DatabasePath, Mode=OneWay}" IsReadOnly="True" FlowDirection="LeftToRight" />
+                        <Button Grid.Column="2" Content="فتح المجلد" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding OpenDatabaseFolderCommand}" />
+                    </Grid>
+
+                    <TextBlock Text="ينصح بحفظ نسخة احتياطية دورياً على قرص خارجي أو مجلد سحابي لحماية بيانات العيادة."
+                               Foreground="{StaticResource TextSecondaryBrush}"
+                               TextWrapping="Wrap"
+                               Margin="0,0,0,14" />
+
+                    <StackPanel Orientation="Horizontal">
+                        <Button Content="إنشاء نسخة احتياطية (.db)" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding BackupCommand}" Margin="0,0,10,0" />
+                        <Button Content="استعادة من نسخة احتياطية" Style="{StaticResource DangerButtonStyle}" Command="{Binding RestoreCommand}" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

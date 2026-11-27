@@ -1,0 +1,50 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{9F165F8C-275A-45C7-BDEC-F74802896C40}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NamaaFinance.Core", "src\NamaaFinance.Core\NamaaFinance.Core.csproj", "{29B49110-7420-44B8-AA88-88297B6D1EA3}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NamaaFinance.Data", "src\NamaaFinance.Data\NamaaFinance.Data.csproj", "{F0218CCF-14B9-405B-B81D-D58ED83BDF28}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NamaaFinance.App", "src\NamaaFinance.App\NamaaFinance.App.csproj", "{22AE2C3F-45AE-4D37-BEDF-3A50CA0B4294}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{605F0832-63E3-404E-BA34-84C35D384589}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NamaaFinance.Tests", "tests\NamaaFinance.Tests\NamaaFinance.Tests.csproj", "{B9A5CF34-7792-4257-981D-D9FA412A6F2A}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{29B49110-7420-44B8-AA88-88297B6D1EA3}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{29B49110-7420-44B8-AA88-88297B6D1EA3}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{29B49110-7420-44B8-AA88-88297B6D1EA3}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{29B49110-7420-44B8-AA88-88297B6D1EA3}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F0218CCF-14B9-405B-B81D-D58ED83BDF28}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F0218CCF-14B9-405B-B81D-D58ED83BDF28}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F0218CCF-14B9-405B-B81D-D58ED83BDF28}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F0218CCF-14B9-405B-B81D-D58ED83BDF28}.Release|Any CPU.Build.0 = Release|Any CPU
+		{22AE2C3F-45AE-4D37-BEDF-3A50CA0B4294}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{22AE2C3F-45AE-4D37-BEDF-3A50CA0B4294}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{22AE2C3F-45AE-4D37-BEDF-3A50CA0B4294}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{22AE2C3F-45AE-4D37-BEDF-3A50CA0B4294}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B9A5CF34-7792-4257-981D-D9FA412A6F2A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B9A5CF34-7792-4257-981D-D9FA412A6F2A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B9A5CF34-7792-4257-981D-D9FA412A6F2A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B9A5CF34-7792-4257-981D-D9FA412A6F2A}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{29B49110-7420-44B8-AA88-88297B6D1EA3} = {9F165F8C-275A-45C7-BDEC-F74802896C40}
+		{F0218CCF-14B9-405B-B81D-D58ED83BDF28} = {9F165F8C-275A-45C7-BDEC-F74802896C40}
+		{22AE2C3F-45AE-4D37-BEDF-3A50CA0B4294} = {9F165F8C-275A-45C7-BDEC-F74802896C40}
+		{B9A5CF34-7792-4257-981D-D9FA412A6F2A} = {605F0832-63E3-404E-BA34-84C35D384589}
+	EndGlobalSection
+EndGlobal
