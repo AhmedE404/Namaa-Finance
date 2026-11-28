@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: 'Release tag to publish (e.g. v1.0.0). Leave empty for build-only.'
+        description: 'Release tag to publish (e.g. v1.0.1). Leave empty for build-only.'
         required: false
         default: ''
 
@@ -71,24 +71,11 @@ jobs:
           -p:EnableCompressionInSingleFile=true
           --output publish/win-x64
 
-      - name: Package zip and SHA-256 checksums
-        shell: pwsh
-        run: |
-          Compress-Archive -Path "publish/win-x64/NamaaFinance.exe" -DestinationPath "publish/NamaaFinance-win-x64.zip" -Force
-          $exeHash = (Get-FileHash "publish/win-x64/NamaaFinance.exe" -Algorithm SHA256).Hash.ToLowerInvariant()
-          $zipHash = (Get-FileHash "publish/NamaaFinance-win-x64.zip" -Algorithm SHA256).Hash.ToLowerInvariant()
-          @(
-            "$exeHash  NamaaFinance.exe"
-            "$zipHash  NamaaFinance-win-x64.zip"
-          ) | Set-Content -Path "publish/SHA256SUMS.txt" -Encoding utf8
-
       - name: Upload Windows .exe artifact
         uses: actions/upload-artifact@v7
         with:
           name: NamaaFinance-win-x64
-          path: |
-            publish/win-x64/NamaaFinance.exe
-            publish/SHA256SUMS.txt
+          path: publish/win-x64/NamaaFinance.exe
           if-no-files-found: error
           retention-days: 30
 
@@ -99,11 +86,18 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           $tag = "${{ steps.meta.outputs.RELEASE_TAG }}"
-          $assets = @(
-            "publish/win-x64/NamaaFinance.exe",
-            "publish/NamaaFinance-win-x64.zip",
-            "publish/SHA256SUMS.txt"
-          )
+          $asset = "publish/win-x64/NamaaFinance.exe"
+          $notesPath = "publish/release-notes.md"
+
+          @(
+            '### التحميل والتشغيل السريع (Windows 64-bit)'
+            ''
+            '1. اضغط على ملف **`NamaaFinance.exe`** في قسم **Assets** بالأسفل لتحميل البرنامج مباشرة.'
+            '2. افتح الملف لتشغيل البرنامج مباشرة (لا يحتاج فك ضغط أو تثبيت `.NET` مسبقاً).'
+            '3. إذا ظهرت شاشة حماية **Windows SmartScreen** عند التشغيل الأول: اضغط **More info (معلومات إضافية)** ثم **Run anyway (التشغيل على أي حال)**.'
+            ''
+            '> **ملاحظة:** ملفات `Source code (zip)` و`Source code (tar.gz)` يضيفها GitHub تلقائياً للمطورين ولا يحتاجها المستخدم العادي.'
+          ) | Set-Content -Path $notesPath -Encoding utf8NoBOM
 
           $prevPref = $ErrorActionPreference
           $ErrorActionPreference = "Continue"
@@ -112,12 +106,16 @@ jobs:
           $ErrorActionPreference = $prevPref
 
           if ($releaseExists) {
-            gh release upload $tag @assets --repo $env:GITHUB_REPOSITORY --clobber
+            gh release upload $tag $asset --repo $env:GITHUB_REPOSITORY --clobber
+            if ($LASTEXITCODE -eq 0) {
+              gh release edit $tag --repo $env:GITHUB_REPOSITORY --notes-file $notesPath
+            }
           } else {
-            gh release create $tag @assets `
+            gh release create $tag $asset `
               --repo $env:GITHUB_REPOSITORY `
               --target $env:GITHUB_SHA `
               --title "Namaa Finance $tag" `
+              --notes-file $notesPath `
               --generate-notes
           }
 

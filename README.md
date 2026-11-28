@@ -4,10 +4,11 @@
 
 ## التحميل والتشغيل للمستخدمين (Windows)
 
-يمكنك تحميل أحدث إصدار جاهز للتشغيل مباشرة دون الحاجة لتثبيت أي برامج إضافية من صفحة الإصدارات:
+يمكنك تحميل أحدث إصدار جاهز للتشغيل مباشرة دون الحاجة لفك ضغط أو تثبيت أي برامج إضافية:
 
-* **صفحة التحميل المباشر:** [GitHub Releases](https://github.com/AhmedE404/Namaa-Finance/releases/latest)
-* حمّل ملف **`NamaaFinance.exe`** (ملف تشغيلي مستقل يعمل مباشرة على Windows x64) أو الحزمة المضغوطة `NamaaFinance-win-x64.zip`.
+* **التحميل المباشر للبرنامج:** [تحميل NamaaFinance.exe (أحدث إصدار)](https://github.com/AhmedE404/Namaa-Finance/releases/latest/download/NamaaFinance.exe)
+* **صفحة الإصدارات:** [GitHub Releases](https://github.com/AhmedE404/Namaa-Finance/releases/latest) *(في صفحة الإصدارات اختر `NamaaFinance.exe` فقط؛ وتجاهل ملفات `Source code` لأنها للمطورين فقط).*
+* إذا ظهرت رسالة حماية Windows SmartScreen عند التشغيل الأول: اضغط **More info (معلومات إضافية)** ثم **Run anyway (التشغيل على أي حال)**.
 * عند التشغيل لأول مرة، ستظهر شاشة إعداد حساب المشرف الأول، ثم يمكنك إضافة بقية المستخدمين وتحديد صلاحياتهم من داخل النظام.
 
 ## المميزات الرئيسية
