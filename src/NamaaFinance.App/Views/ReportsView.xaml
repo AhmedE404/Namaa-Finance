@@ -126,7 +126,7 @@
                     </StackPanel>
                     <Button Grid.Column="1" Content="تطبيق الفلتر" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding RefreshCommand}" />
                     <Button Grid.Column="3" Content="إعادة تعيين" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding ResetFiltersCommand}" />
-                    <Button Grid.Column="5" Content="تصدير جدول البيانات (CSV)" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding ExportCsvCommand}" />
+                    <Button Grid.Column="5" Content="تصدير التقرير (CSV)" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding ExportCsvCommand}" />
                 </Grid>
 
                 <Border Grid.Row="3"
@@ -160,7 +160,7 @@
                             <DataGridTextColumn Header="الشيفت" Binding="{Binding Subscription.PatientShift, Converter={StaticResource ShiftDisplayConv}, ConverterParameter=Short}" Width="58" />
                             <DataGridTextColumn Header="النوع" Binding="{Binding Subscription.TypeDisplayName}" Width="60" />
                             <DataGridTextColumn Header="البداية" Binding="{Binding Subscription.StartDate, StringFormat=yyyy-MM-dd}" Width="88" />
-                            <DataGridTextColumn Header="النهاية بعد" Binding="{Binding Subscription.ExtendedEndDate, StringFormat=yyyy-MM-dd}" Width="88" />
+                            <DataGridTextColumn Header="نهاية الاعتذارات" Binding="{Binding Subscription.ExtendedEndDate, StringFormat=yyyy-MM-dd}" Width="105" />
                             <DataGridTextColumn Header="مدفوع" Binding="{Binding Subscription.PaidAmount, StringFormat=N2}" Width="76" />
                             <DataGridTextColumn Header="باقي" Binding="{Binding Subscription.RemainingAmount, StringFormat=N2}" Width="76" />
                             <DataGridTextColumn Header="الإجمالي" Binding="{Binding Subscription.TotalAmount, StringFormat=N2}" Width="78" />

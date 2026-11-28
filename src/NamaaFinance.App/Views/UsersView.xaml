@@ -48,7 +48,7 @@
                     <TextBlock Text="اسم المستخدم *" Style="{StaticResource FieldLabelStyle}" />
                     <TextBox Text="{Binding Username, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,10" />
 
-                    <TextBlock Text="الاسم الظاهر (للاستقبال والتقارير)" Style="{StaticResource FieldLabelStyle}" />
+                    <TextBlock Text="الاسم الظاهر" Style="{StaticResource FieldLabelStyle}" />
                     <TextBox Text="{Binding DisplayName, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,10" />
 
                     <TextBlock Text="{Binding PasswordHintText}" Style="{StaticResource FieldLabelStyle}" />

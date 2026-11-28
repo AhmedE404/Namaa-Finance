@@ -35,7 +35,7 @@
                 <StackPanel>
                     <TextBlock Text="قاعدة البيانات والنسخ الاحتياطي" Style="{StaticResource CardTitleStyle}" />
 
-                    <TextBlock Text="مسار ملف قاعدة البيانات المحلي (SQLite):" Style="{StaticResource FieldLabelStyle}" />
+                    <TextBlock Text="موقع حفظ البيانات على الجهاز:" Style="{StaticResource FieldLabelStyle}" />
                     <Grid Margin="0,0,0,12">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
@@ -52,8 +52,8 @@
                                Margin="0,0,0,14" />
 
                     <StackPanel Orientation="Horizontal">
-                        <Button Content="إنشاء نسخة احتياطية (.db)" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding BackupCommand}" Margin="0,0,10,0" />
-                        <Button Content="استعادة من نسخة احتياطية" Style="{StaticResource DangerButtonStyle}" Command="{Binding RestoreCommand}" />
+                        <Button Content="حفظ نسخة احتياطية" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding BackupCommand}" Margin="0,0,10,0" />
+                        <Button Content="استعادة نسخة احتياطية" Style="{StaticResource DangerButtonStyle}" Command="{Binding RestoreCommand}" />
                     </StackPanel>
                 </StackPanel>
             </Border>

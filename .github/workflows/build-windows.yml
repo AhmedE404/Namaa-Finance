@@ -90,13 +90,13 @@ jobs:
           $notesPath = "publish/release-notes.md"
 
           @(
-            '### التحميل والتشغيل السريع (Windows 64-bit)'
+            '### التحميل والتشغيل (Windows 10 / 11)'
             ''
-            '1. اضغط على ملف **`NamaaFinance.exe`** في قسم **Assets** بالأسفل لتحميل البرنامج مباشرة.'
-            '2. افتح الملف لتشغيل البرنامج مباشرة (لا يحتاج فك ضغط أو تثبيت `.NET` مسبقاً).'
-            '3. إذا ظهرت شاشة حماية **Windows SmartScreen** عند التشغيل الأول: اضغط **More info (معلومات إضافية)** ثم **Run anyway (التشغيل على أي حال)**.'
+            '1. اضغط على ملف **`NamaaFinance.exe`** في قسم **Assets** بالأسفل لتحميل البرنامج.'
+            '2. شغّل الملف مباشرة بعد التحميل.'
+            '3. إذا ظهرت رسالة حماية **Windows SmartScreen** عند التشغيل الأول: اضغط **More info (معلومات إضافية)** ثم **Run anyway (التشغيل على أي حال)**.'
             ''
-            '> **ملاحظة:** ملفات `Source code (zip)` و`Source code (tar.gz)` يضيفها GitHub تلقائياً للمطورين ولا يحتاجها المستخدم العادي.'
+            '> **ملاحظة:** ملفات `Source code` يضيفها GitHub تلقائياً للمطورين ولا يحتاجها المستخدم العادي.'
           ) | Set-Content -Path $notesPath -Encoding utf8NoBOM
 
           $prevPref = $ErrorActionPreference

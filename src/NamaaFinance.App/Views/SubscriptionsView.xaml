@@ -91,7 +91,7 @@
                             <DataGridTextColumn Header="البداية" Binding="{Binding Subscription.StartDate, StringFormat=yyyy-MM-dd}" Width="95" />
                             <DataGridTextColumn Header="النهاية" Binding="{Binding Subscription.EndDate, StringFormat=yyyy-MM-dd}" Width="95" />
                             <DataGridTextColumn Header="اعتذار" Binding="{Binding Subscription.ExcuseDays}" Width="58" />
-                            <DataGridTextColumn Header="النهاية بعد" Binding="{Binding Subscription.ExtendedEndDate, StringFormat=yyyy-MM-dd}" Width="95" />
+                            <DataGridTextColumn Header="نهاية الاعتذارات" Binding="{Binding Subscription.ExtendedEndDate, StringFormat=yyyy-MM-dd}" Width="105" />
                             <DataGridTextColumn Header="مدفوع" Binding="{Binding Subscription.PaidAmount, StringFormat=N2}" Width="80" />
                             <DataGridTextColumn Header="باقي" Binding="{Binding Subscription.RemainingAmount, StringFormat=N2}" Width="80" />
                             <DataGridTemplateColumn Header="الحالة" Width="95">
@@ -182,7 +182,7 @@
                             </StackPanel>
                         </Grid>
 
-                        <CheckBox Content="حساب النهاية بعد الاعتذارات تلقائياً (النهاية + أيام الاعتذارات)"
+                        <CheckBox Content="حساب تاريخ النهاية بعد الاعتذارات تلقائياً"
                                   IsChecked="{Binding AutoCalculateExtendedEnd}"
                                   Margin="0,0,0,12" />
 

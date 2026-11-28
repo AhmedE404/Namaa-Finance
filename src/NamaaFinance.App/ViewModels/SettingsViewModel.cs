@@ -77,7 +77,7 @@ public sealed class SettingsViewModel : ObservableObject
     {
         ErrorMessage = string.Empty;
         var dest = _services.DialogService.PickSaveFile(
-            "ملف قاعدة بيانات SQLite (*.db)|*.db",
+            "ملف نسخة احتياطية (*.db)|*.db",
             $"namaa-backup-{DateTime.Today:yyyy-MM-dd}.db",
             "حفظ نسخة احتياطية");
 
@@ -101,7 +101,7 @@ public sealed class SettingsViewModel : ObservableObject
         }
 
         var src = _services.DialogService.PickOpenFile(
-            "ملف قاعدة بيانات SQLite (*.db)|*.db",
+            "ملف نسخة احتياطية (*.db)|*.db",
             "اختر ملف النسخة الاحتياطية");
 
         if (string.IsNullOrWhiteSpace(src))

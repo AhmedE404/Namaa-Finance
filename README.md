@@ -2,14 +2,13 @@
 
 تطبيق سطح مكتب لنظام Windows مبني بتقنية **WPF (.NET 8)** بواجهة عربية كاملة (`RightToLeft`) وقاعدة بيانات **SQLite** محلية لإدارة شؤون المرضى والاشتراكات والتقارير المالية داخل العيادة.
 
-## التحميل والتشغيل للمستخدمين (Windows)
+## التحميل والتشغيل (Windows 10 / 11)
 
-يمكنك تحميل أحدث إصدار جاهز للتشغيل مباشرة دون الحاجة لفك ضغط أو تثبيت أي برامج إضافية:
-
-* **التحميل المباشر للبرنامج:** [تحميل NamaaFinance.exe (أحدث إصدار)](https://github.com/AhmedE404/Namaa-Finance/releases/latest/download/NamaaFinance.exe)
-* **صفحة الإصدارات:** [GitHub Releases](https://github.com/AhmedE404/Namaa-Finance/releases/latest) *(في صفحة الإصدارات اختر `NamaaFinance.exe` فقط؛ وتجاهل ملفات `Source code` لأنها للمطورين فقط).*
+* **التحميل المباشر للبرنامج:** [تحميل NamaaFinance.exe](https://github.com/AhmedE404/Namaa-Finance/releases/latest/download/NamaaFinance.exe)
+* **صفحة الإصدارات:** [GitHub Releases](https://github.com/AhmedE404/Namaa-Finance/releases/latest)
+* شغّل ملف `NamaaFinance.exe` مباشرة بعد التحميل.
 * إذا ظهرت رسالة حماية Windows SmartScreen عند التشغيل الأول: اضغط **More info (معلومات إضافية)** ثم **Run anyway (التشغيل على أي حال)**.
-* عند التشغيل لأول مرة، ستظهر شاشة إعداد حساب المشرف الأول، ثم يمكنك إضافة بقية المستخدمين وتحديد صلاحياتهم من داخل النظام.
+* عند التشغيل لأول مرة، ستظهر شاشة إعداد حساب المشرف الرئيسي، وبعدها يمكنك إضافة بقية المستخدمين وتحديد صلاحياتهم من داخل النظام.
 
 ## المميزات الرئيسية
 

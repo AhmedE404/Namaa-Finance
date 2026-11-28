@@ -37,7 +37,7 @@ public sealed class LoginViewModel : ObservableObject
         }
     }
 
-    public string TitleText => IsFirstRunSetup ? "إعداد حساب المدير الأول" : "تسجيل الدخول";
+    public string TitleText => IsFirstRunSetup ? "إعداد حساب المشرف الرئيسي" : "تسجيل الدخول";
 
     public string SubtitleText => IsFirstRunSetup
         ? "مرحباً بك في نظام إدارة عيادة نماء. أنشئ حساب المشرف الرئيسي للبدء."
