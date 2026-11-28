@@ -143,4 +143,34 @@ public sealed class PatientAndSubscriptionTests
                 today,
                 7));
     }
+
+    [Fact]
+    public async Task SearchAndAmountParsing_HandleArabicNumeralsThousandsCommasAndWildcards()
+    {
+        Assert.True(ClinicValidator.TryParseNonNegativeAmount("1,500", out var parsedThousands));
+        Assert.Equal(1500m, parsedThousands);
+
+        Assert.True(ClinicValidator.TryParseNonNegativeAmount("1,500.50", out var parsedMixed));
+        Assert.Equal(1500.50m, parsedMixed);
+
+        Assert.True(ClinicValidator.TryParseNonNegativeAmount("١٢٥٠٫٧٥", out var parsedArabic));
+        Assert.Equal(1250.75m, parsedArabic);
+
+        Assert.True(ClinicValidator.TryParseNonNegativeAmount("99,5", out var parsedCommaDecimal));
+        Assert.Equal(99.5m, parsedCommaDecimal);
+
+        Assert.False(ClinicValidator.TryParseNonNegativeAmount("-10", out _));
+
+        await using var ctx = await ClinicTestContext.CreateAsync();
+        var admin = await ctx.AuthService.RegisterFirstAdminAsync("admin", "مشرف", "pass1234", "pass1234");
+        await ctx.PatientService.CreateAsync(admin, BuildSamplePatient("حالة % اختبار", "900"));
+        await ctx.PatientService.CreateAsync(admin, BuildSamplePatient("حالة عادية", "901"));
+
+        var phoneMatches = await ctx.PatientService.SearchAsync("٠١٠١٢٣", null);
+        Assert.Equal(2, phoneMatches.Count);
+
+        var literalWildcardMatches = await ctx.PatientService.SearchAsync("%", null);
+        Assert.Single(literalWildcardMatches);
+        Assert.Equal("900", literalWildcardMatches[0].FileNumber);
+    }
 }

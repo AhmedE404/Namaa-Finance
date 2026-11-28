@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text;
 using NamaaFinance.Core.Models;
 
@@ -47,6 +48,55 @@ public static class ClinicValidator
             }
         }
         return sb.ToString();
+    }
+
+    public static string EscapeLikePattern(string input)
+    {
+        if (string.IsNullOrEmpty(input))
+        {
+            return string.Empty;
+        }
+
+        return input
+            .Replace("\\", "\\\\", StringComparison.Ordinal)
+            .Replace("%", "\\%", StringComparison.Ordinal)
+            .Replace("_", "\\_", StringComparison.Ordinal);
+    }
+
+    public static bool TryParseNonNegativeAmount(string? raw, out decimal result)
+    {
+        var normalized = NormalizeDigitsAndTrim(raw).Replace('٫', '.');
+        if (string.IsNullOrEmpty(normalized))
+        {
+            result = 0m;
+            return false;
+        }
+
+        if (!normalized.Contains('.', StringComparison.Ordinal))
+        {
+            var commaIndex = normalized.IndexOf(',');
+            if (commaIndex >= 0
+                && commaIndex == normalized.LastIndexOf(',')
+                && normalized.Length - commaIndex - 1 is 1 or 2)
+            {
+                normalized = normalized.Replace(',', '.');
+            }
+        }
+
+        const NumberStyles styles = NumberStyles.AllowDecimalPoint | NumberStyles.AllowThousands;
+        return decimal.TryParse(normalized, styles, CultureInfo.InvariantCulture, out result) && result >= 0m;
+    }
+
+    public static bool TryParseNonNegativeInt(string? raw, bool emptyAsZero, out int result)
+    {
+        var normalized = NormalizeDigitsAndTrim(raw);
+        if (string.IsNullOrEmpty(normalized))
+        {
+            result = 0;
+            return emptyAsZero;
+        }
+
+        return int.TryParse(normalized, NumberStyles.Integer, CultureInfo.InvariantCulture, out result) && result >= 0;
     }
 
     public static string? NormalizeOptionalPhone(string? input, string fieldLabel)

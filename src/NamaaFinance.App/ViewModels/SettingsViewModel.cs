@@ -50,8 +50,7 @@ public sealed class SettingsViewModel : ObservableObject
     private async Task SaveAsync()
     {
         ErrorMessage = string.Empty;
-        var daysText = ClinicValidator.NormalizeDigitsAndTrim(WarningDaysText);
-        if (!int.TryParse(daysText, NumberStyles.Integer, CultureInfo.InvariantCulture, out var days) || days < 1 || days > 90)
+        if (!ClinicValidator.TryParseNonNegativeInt(WarningDaysText, emptyAsZero: false, out var days) || days < 1 || days > 90)
         {
             ErrorMessage = "عدد أيام التنبيه قبل انتهاء الاشتراك يجب أن يكون بين 1 و 90 يوماً.";
             return;
@@ -86,8 +85,15 @@ public sealed class SettingsViewModel : ObservableObject
             return;
         }
 
-        await _services.BackupService.CreateBackupAsync(dest);
-        _services.DialogService.ShowInfo("تم إنشاء النسخة الاحتياطية بنجاح.", "النسخ الاحتياطي");
+        try
+        {
+            await _services.BackupService.CreateBackupAsync(dest);
+            _services.DialogService.ShowInfo("تم إنشاء النسخة الاحتياطية بنجاح.", "النسخ الاحتياطي");
+        }
+        catch (IOException)
+        {
+            ErrorMessage = "تعذر حفظ النسخة الاحتياطية. تأكد من صلاحية المسار أو إغلاق أي برنامج يستخدم الملف.";
+        }
     }
 
     private async Task RestoreBackupAsync()
@@ -120,6 +126,10 @@ public sealed class SettingsViewModel : ObservableObject
         catch (DomainException ex)
         {
             ErrorMessage = ex.Message;
+        }
+        catch (IOException)
+        {
+            ErrorMessage = "تعذر الوصول إلى ملف النسخة الاحتياطية. تأكد أن الملف غير مفتوح في برنامج آخر.";
         }
     }
 

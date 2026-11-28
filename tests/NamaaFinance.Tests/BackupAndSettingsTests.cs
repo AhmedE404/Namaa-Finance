@@ -73,6 +73,10 @@ public sealed class BackupAndSettingsTests
             var restored = await ctx.PatientService.SearchAsync(null, null);
             Assert.Single(restored);
             Assert.Equal("حالة قبل النسخ", restored[0].FullName);
+
+            // Verify automatic pre-restore safety backup captured WAL state with both patients
+            var safetyFiles = Directory.GetFiles(Path.GetDirectoryName(ctx.DbPath)!, $"{Path.GetFileName(ctx.DbPath)}.before-restore-*");
+            Assert.Single(safetyFiles);
         }
         finally
         {

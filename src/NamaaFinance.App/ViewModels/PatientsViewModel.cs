@@ -30,6 +30,7 @@ public sealed class PatientsViewModel : ObservableObject
     private readonly AppServices _services;
     private readonly Func<Patient, Task> _openSubscriptions;
     private CancellationTokenSource? _searchCts;
+    private bool _isUpdatingList;
 
     private string _searchText = string.Empty;
     private ClinicShift? _filterShift;
@@ -142,7 +143,7 @@ public sealed class PatientsViewModel : ObservableObject
         {
             if (SetProperty(ref _selectedPatient, value))
             {
-                if (value is not null)
+                if (!_isUpdatingList && value is not null)
                 {
                     LoadPatientIntoForm(value);
                 }
@@ -233,10 +234,10 @@ public sealed class PatientsViewModel : ObservableObject
 
     private async Task ExecuteSearchAsync(long? reselectId, int delayMs)
     {
-        _searchCts?.Cancel();
-        _searchCts?.Dispose();
+        var previousCts = _searchCts;
         var cts = new CancellationTokenSource();
         _searchCts = cts;
+        previousCts?.Cancel();
         var ct = cts.Token;
 
         try
@@ -252,16 +253,34 @@ public sealed class PatientsViewModel : ObservableObject
                 return;
             }
 
-            Patients.Clear();
-            foreach (var p in list)
+            var targetId = reselectId ?? _selectedPatient?.Id;
+            _isUpdatingList = true;
+            try
             {
-                Patients.Add(p);
+                Patients.Clear();
+                foreach (var p in list)
+                {
+                    Patients.Add(p);
+                }
             }
+            finally
+            {
+                _isUpdatingList = false;
+            }
+
             OnPropertyChanged(nameof(PatientsCountText));
 
-            if (reselectId.HasValue)
+            if (targetId.HasValue)
             {
-                SelectedPatient = Patients.FirstOrDefault(p => p.Id == reselectId.Value);
+                var match = Patients.FirstOrDefault(p => p.Id == targetId.Value);
+                if (match is not null)
+                {
+                    SelectedPatient = match;
+                }
+                else if (reselectId.HasValue || IsEditMode)
+                {
+                    ClearForm();
+                }
             }
         }
         catch (OperationCanceledException)
@@ -270,6 +289,14 @@ public sealed class PatientsViewModel : ObservableObject
         catch (Exception ex)
         {
             HandleError(ex);
+        }
+        finally
+        {
+            if (ReferenceEquals(_searchCts, cts))
+            {
+                _searchCts = null;
+            }
+            cts.Dispose();
         }
     }
 

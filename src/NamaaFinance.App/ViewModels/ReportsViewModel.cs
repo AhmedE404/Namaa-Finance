@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.IO;
 using NamaaFinance.App.Infrastructure;
 using NamaaFinance.Core.Models;
 using NamaaFinance.Core.Services;
@@ -129,10 +130,10 @@ public sealed class ReportsViewModel : ObservableObject
 
     private async Task ExecuteLoadAsync(int delayMs)
     {
-        _queryCts?.Cancel();
-        _queryCts?.Dispose();
+        var previousCts = _queryCts;
         var cts = new CancellationTokenSource();
         _queryCts = cts;
+        previousCts?.Cancel();
         var ct = cts.Token;
 
         ErrorMessage = string.Empty;
@@ -182,6 +183,14 @@ public sealed class ReportsViewModel : ObservableObject
         {
             ErrorMessage = ex.Message;
         }
+        finally
+        {
+            if (ReferenceEquals(_queryCts, cts))
+            {
+                _queryCts = null;
+            }
+            cts.Dispose();
+        }
     }
 
     private ReportFilter BuildFilter() => new()
@@ -228,13 +237,20 @@ public sealed class ReportsViewModel : ObservableObject
             return;
         }
 
-        await CsvReportExporter.WriteSubscriptionsCsvAsync(
-            path,
-            Subscriptions.Select(s => s.Subscription),
-            DateTime.Today,
-            _services.CurrentSettings.ExpiringWarningDays);
+        try
+        {
+            await CsvReportExporter.WriteSubscriptionsCsvAsync(
+                path,
+                Subscriptions.Select(s => s.Subscription),
+                DateTime.Today,
+                _services.CurrentSettings.ExpiringWarningDays);
 
-        _services.DialogService.ShowInfo("تم تصدير التقرير بنجاح.", "تصدير ملف CSV");
+            _services.DialogService.ShowInfo("تم تصدير التقرير بنجاح.", "تصدير التقرير");
+        }
+        catch (IOException)
+        {
+            _services.DialogService.ShowError("تعذر حفظ ملف التقرير. تأكد أن الملف غير مفتوح في برنامج آخر وحاول مرة أخرى.", "تصدير التقرير");
+        }
     }
 
     private void HandleError(Exception ex)

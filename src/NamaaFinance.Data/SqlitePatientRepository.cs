@@ -2,6 +2,7 @@ using System.Text;
 using Microsoft.Data.Sqlite;
 using NamaaFinance.Core.Abstractions;
 using NamaaFinance.Core.Models;
+using NamaaFinance.Core.Validation;
 
 namespace NamaaFinance.Data;
 
@@ -40,8 +41,9 @@ public sealed class SqlitePatientRepository : IPatientRepository
         }
         if (!string.IsNullOrWhiteSpace(searchText))
         {
-            sql.Append(" AND (FullName LIKE @q OR FileNumber LIKE @q OR Mobile1 LIKE @q OR COALESCE(Mobile2, '') LIKE @q)");
-            cmd.Parameters.AddWithValue("@q", $"%{searchText.Trim()}%");
+            var escaped = ClinicValidator.EscapeLikePattern(searchText.Trim());
+            sql.Append(" AND (FullName LIKE @q ESCAPE '\\' OR FileNumber LIKE @q ESCAPE '\\' OR Mobile1 LIKE @q ESCAPE '\\' OR COALESCE(Mobile2, '') LIKE @q ESCAPE '\\')");
+            cmd.Parameters.AddWithValue("@q", $"%{escaped}%");
         }
         sql.Append(" ORDER BY IsArchived ASC, FullName ASC;");
         cmd.CommandText = sql.ToString();

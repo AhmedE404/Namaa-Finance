@@ -29,7 +29,7 @@ public partial class App : Application
             _services = new AppServices();
             await _services.DatabaseInitializer.InitializeAsync();
             _services.CurrentSettings = await _services.SettingsRepository.GetAsync();
-            await ShowLoginFlowAsync();
+            await RunSessionLoopAsync();
         }
         catch (Exception ex)
         {
@@ -44,7 +44,7 @@ public partial class App : Application
         }
     }
 
-    private async Task ShowLoginFlowAsync()
+    private async Task RunSessionLoopAsync()
     {
         if (_services is null)
         {
@@ -52,12 +52,32 @@ public partial class App : Application
             return;
         }
 
-        _services.CurrentUser = null;
-        var loginVm = new LoginViewModel(_services);
+        while (true)
+        {
+            _services.CurrentUser = null;
+            var loggedIn = await ShowLoginDialogAsync(_services);
+            if (!loggedIn || _services.CurrentUser is null)
+            {
+                Shutdown(0);
+                return;
+            }
+
+            var switchRequested = await ShowMainWorkspaceDialogAsync(_services);
+            if (!switchRequested)
+            {
+                Shutdown(0);
+                return;
+            }
+        }
+    }
+
+    private static async Task<bool> ShowLoginDialogAsync(AppServices services)
+    {
+        var loginVm = new LoginViewModel(services);
         await loginVm.InitializeAsync();
 
         var loginWindow = new LoginWindow(loginVm);
-        MainWindow = loginWindow;
+        Current.MainWindow = loginWindow;
 
         var loggedIn = false;
         loginVm.Authenticated += () =>
@@ -67,30 +87,17 @@ public partial class App : Application
         };
 
         loginWindow.ShowDialog();
-
-        if (!loggedIn || _services.CurrentUser is null)
-        {
-            Shutdown(0);
-            return;
-        }
-
-        await ShowMainWorkspaceAsync();
+        return loggedIn;
     }
 
-    private async Task ShowMainWorkspaceAsync()
+    private static async Task<bool> ShowMainWorkspaceDialogAsync(AppServices services)
     {
-        if (_services is null || _services.CurrentUser is null)
-        {
-            Shutdown(1);
-            return;
-        }
-
         var switchRequested = false;
-        var mainVm = new MainViewModel(_services);
+        var mainVm = new MainViewModel(services);
         await mainVm.InitializeAsync();
 
         var mainWindow = new MainWindow(mainVm);
-        MainWindow = mainWindow;
+        Current.MainWindow = mainWindow;
 
         mainVm.SwitchUserRequested += () =>
         {
@@ -99,15 +106,7 @@ public partial class App : Application
         };
 
         mainWindow.ShowDialog();
-
-        if (switchRequested)
-        {
-            await ShowLoginFlowAsync();
-        }
-        else
-        {
-            Shutdown(0);
-        }
+        return switchRequested;
     }
 
     private void OnDispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)

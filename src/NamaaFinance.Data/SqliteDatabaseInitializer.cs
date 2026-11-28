@@ -18,6 +18,12 @@ public sealed class SqliteDatabaseInitializer
     {
         await using var conn = await _factory.CreateOpenConnectionAsync(ct);
 
+        await using (var pragma = conn.CreateCommand())
+        {
+            pragma.CommandText = "PRAGMA journal_mode = WAL;";
+            await pragma.ExecuteNonQueryAsync(ct);
+        }
+
         await using (var cmd = conn.CreateCommand())
         {
             cmd.CommandText = """

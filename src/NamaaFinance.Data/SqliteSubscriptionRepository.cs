@@ -2,6 +2,7 @@ using System.Text;
 using Microsoft.Data.Sqlite;
 using NamaaFinance.Core.Abstractions;
 using NamaaFinance.Core.Models;
+using NamaaFinance.Core.Validation;
 
 namespace NamaaFinance.Data;
 
@@ -81,8 +82,9 @@ public sealed class SqliteSubscriptionRepository : ISubscriptionRepository
         }
         if (!string.IsNullOrWhiteSpace(filter.SearchText))
         {
-            sql.Append(" AND (p.FullName LIKE @q OR p.FileNumber LIKE @q OR s.ReceptionistName LIKE @q OR COALESCE(s.Notes, '') LIKE @q)");
-            cmd.Parameters.AddWithValue("@q", $"%{filter.SearchText.Trim()}%");
+            var escaped = ClinicValidator.EscapeLikePattern(ClinicValidator.NormalizeDigitsAndTrim(filter.SearchText));
+            sql.Append(" AND (p.FullName LIKE @q ESCAPE '\\' OR p.FileNumber LIKE @q ESCAPE '\\' OR s.ReceptionistName LIKE @q ESCAPE '\\' OR COALESCE(s.Notes, '') LIKE @q ESCAPE '\\')");
+            cmd.Parameters.AddWithValue("@q", $"%{escaped}%");
         }
 
         sql.Append(" ORDER BY s.StartDate DESC, s.Id DESC;");

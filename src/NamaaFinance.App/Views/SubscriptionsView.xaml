@@ -94,7 +94,7 @@
                             <DataGridTextColumn Header="نهاية الاعتذارات" Binding="{Binding Subscription.ExtendedEndDate, StringFormat=yyyy-MM-dd}" Width="105" />
                             <DataGridTextColumn Header="مدفوع" Binding="{Binding Subscription.PaidAmount, StringFormat=N2}" Width="80" />
                             <DataGridTextColumn Header="باقي" Binding="{Binding Subscription.RemainingAmount, StringFormat=N2}" Width="80" />
-                            <DataGridTemplateColumn Header="الحالة" Width="95">
+                            <DataGridTemplateColumn Header="الحالة" SortMemberPath="Status" Width="95">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
                                         <Border Background="{Binding Status, Converter={StaticResource SubStatusBrushConv}}"

@@ -48,7 +48,7 @@ public sealed class SqliteConnectionFactory
         conn.Open();
 
         using var pragma = conn.CreateCommand();
-        pragma.CommandText = "PRAGMA foreign_keys = ON; PRAGMA journal_mode = WAL; PRAGMA busy_timeout = 5000;";
+        pragma.CommandText = "PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;";
         pragma.ExecuteNonQuery();
         return conn;
     }
@@ -72,7 +72,7 @@ public sealed class SqliteConnectionFactory
         await conn.OpenAsync(ct);
 
         using var pragma = conn.CreateCommand();
-        pragma.CommandText = "PRAGMA foreign_keys = ON; PRAGMA journal_mode = WAL; PRAGMA busy_timeout = 5000;";
+        pragma.CommandText = "PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;";
         await pragma.ExecuteNonQueryAsync(ct);
         return conn;
     }

@@ -1,23 +1,19 @@
-name: Build Windows WPF Executable
+name: Release
 
 on:
   push:
-    branches: [ main, master ]
     tags: [ 'v*' ]
-  pull_request:
-    branches: [ main, master ]
   workflow_dispatch:
     inputs:
       release_tag:
-        description: 'Release tag to publish (e.g. v1.0.1). Leave empty for build-only.'
-        required: false
-        default: ''
+        description: 'Release tag to publish (e.g. v1.0.3)'
+        required: true
 
 permissions:
   contents: write
 
 jobs:
-  build-and-test:
+  publish-release:
     runs-on: windows-latest
 
     steps:
@@ -30,11 +26,9 @@ jobs:
         env:
           INPUT_RELEASE_TAG: ${{ inputs.release_tag }}
         run: |
-          $tag = ""
-          if ($env:GITHUB_REF_TYPE -eq "tag" -and $env:GITHUB_REF_NAME -like "v*") {
-            $tag = $env:GITHUB_REF_NAME
-          } elseif (-not [string]::IsNullOrWhiteSpace($env:INPUT_RELEASE_TAG)) {
-            $tag = $env:INPUT_RELEASE_TAG.Trim()
+          $tag = if ($env:GITHUB_REF_TYPE -eq "tag") { $env:GITHUB_REF_NAME } else { $env:INPUT_RELEASE_TAG.Trim() }
+          if ([string]::IsNullOrWhiteSpace($tag) -or $tag -notlike "v*") {
+            throw "Release tag must start with 'v' (e.g. v1.0.3)."
           }
 
           $version = "1.0.0"
@@ -71,16 +65,7 @@ jobs:
           -p:EnableCompressionInSingleFile=true
           --output publish/win-x64
 
-      - name: Upload Windows .exe artifact
-        uses: actions/upload-artifact@v7
-        with:
-          name: NamaaFinance-win-x64
-          path: publish/win-x64/NamaaFinance.exe
-          if-no-files-found: error
-          retention-days: 30
-
       - name: Publish GitHub Release
-        if: steps.meta.outputs.RELEASE_TAG != ''
         shell: pwsh
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -164,7 +164,7 @@
                             <DataGridTextColumn Header="مدفوع" Binding="{Binding Subscription.PaidAmount, StringFormat=N2}" Width="76" />
                             <DataGridTextColumn Header="باقي" Binding="{Binding Subscription.RemainingAmount, StringFormat=N2}" Width="76" />
                             <DataGridTextColumn Header="الإجمالي" Binding="{Binding Subscription.TotalAmount, StringFormat=N2}" Width="78" />
-                            <DataGridTemplateColumn Header="الحالة" Width="92">
+                            <DataGridTemplateColumn Header="الحالة" SortMemberPath="Status" Width="92">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
                                         <Border Background="{Binding Status, Converter={StaticResource SubStatusBrushConv}}" CornerRadius="4" Padding="6,2" HorizontalAlignment="Left">

@@ -23,7 +23,12 @@ public sealed class PatientService
         ClinicShift? shift,
         bool includeArchived = false,
         CancellationToken ct = default)
-        => _patients.SearchAsync(searchText?.Trim(), shift, includeArchived, ct);
+    {
+        var normalizedQuery = string.IsNullOrWhiteSpace(searchText)
+            ? null
+            : ClinicValidator.NormalizeDigitsAndTrim(searchText);
+        return _patients.SearchAsync(normalizedQuery, shift, includeArchived, ct);
+    }
 
     public Task<Patient?> GetByIdAsync(long id, CancellationToken ct = default)
         => _patients.GetByIdAsync(id, ct);

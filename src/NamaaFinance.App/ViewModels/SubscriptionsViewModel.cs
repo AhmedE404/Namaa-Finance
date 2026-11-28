@@ -26,6 +26,7 @@ public sealed class SubscriptionsViewModel : ObservableObject
     private readonly AppServices _services;
     private readonly Func<Task> _returnToPatients;
     private CancellationTokenSource? _loadCts;
+    private bool _isReloadingPatients;
 
     private Patient? _selectedPatient;
     private SubscriptionListItem? _selectedSubscriptionItem;
@@ -79,7 +80,10 @@ public sealed class SubscriptionsViewModel : ObservableObject
                 OnPropertyChanged(nameof(HasSelectedPatient));
                 OnPropertyChanged(nameof(SelectedPatientHeader));
                 SaveCommand.NotifyCanExecuteChanged();
-                _ = LoadSubscriptionsSafeAsync();
+                if (!_isReloadingPatients)
+                {
+                    _ = LoadSubscriptionsSafeAsync();
+                }
             }
         }
     }
@@ -212,8 +216,8 @@ public sealed class SubscriptionsViewModel : ObservableObject
     {
         get
         {
-            var paid = TryParseNonNegativeDecimal(PaidAmountText, out var p) ? p : 0m;
-            var remaining = TryParseNonNegativeDecimal(RemainingAmountText, out var r) ? r : 0m;
+            var paid = ClinicValidator.TryParseNonNegativeAmount(PaidAmountText, out var p) ? p : 0m;
+            var remaining = ClinicValidator.TryParseNonNegativeAmount(RemainingAmountText, out var r) ? r : 0m;
             return paid + remaining;
         }
     }
@@ -241,32 +245,47 @@ public sealed class SubscriptionsViewModel : ObservableObject
 
     private async Task LoadPatientsListAsync(long? selectPatientId)
     {
+        var previousPatientId = selectPatientId ?? _selectedPatient?.Id;
         var activePatients = await _services.PatientService.SearchAsync(null, null, includeArchived: false);
-        Patients.Clear();
-        foreach (var p in activePatients)
-        {
-            Patients.Add(p);
-        }
-        OnPropertyChanged(nameof(HasPatients));
-        OnPropertyChanged(nameof(HasNoPatients));
 
-        if (selectPatientId.HasValue)
+        _isReloadingPatients = true;
+        try
         {
-            SelectedPatient = Patients.FirstOrDefault(p => p.Id == selectPatientId.Value);
+            Patients.Clear();
+            foreach (var p in activePatients)
+            {
+                Patients.Add(p);
+            }
+            OnPropertyChanged(nameof(HasPatients));
+            OnPropertyChanged(nameof(HasNoPatients));
+
+            Patient? nextPatient = null;
+            if (previousPatientId.HasValue)
+            {
+                nextPatient = Patients.FirstOrDefault(p => p.Id == previousPatientId.Value);
+            }
+            if (nextPatient is null && Patients.Count > 0)
+            {
+                nextPatient = Patients[0];
+            }
+
+            _selectedPatient = nextPatient;
+            OnPropertyChanged(nameof(SelectedPatient));
+            OnPropertyChanged(nameof(HasSelectedPatient));
+            OnPropertyChanged(nameof(SelectedPatientHeader));
+            SaveCommand.NotifyCanExecuteChanged();
         }
-        else if (SelectedPatient is null && Patients.Count > 0)
+        finally
         {
-            SelectedPatient = Patients[0];
-        }
-        else if (SelectedPatient is not null)
-        {
-            SelectedPatient = Patients.FirstOrDefault(p => p.Id == SelectedPatient.Id);
+            _isReloadingPatients = false;
         }
 
         if (string.IsNullOrWhiteSpace(ReceptionistName))
         {
             ReceptionistName = _services.CurrentUser?.DisplayName ?? string.Empty;
         }
+
+        await LoadSubscriptionsForSelectedPatientAsync();
     }
 
     private async Task LoadSubscriptionsSafeAsync()
@@ -283,10 +302,10 @@ public sealed class SubscriptionsViewModel : ObservableObject
 
     private async Task LoadSubscriptionsForSelectedPatientAsync(long? reselectSubId = null)
     {
-        _loadCts?.Cancel();
-        _loadCts?.Dispose();
+        var previousCts = _loadCts;
         var cts = new CancellationTokenSource();
         _loadCts = cts;
+        previousCts?.Cancel();
         var ct = cts.Token;
 
         Subscriptions.Clear();
@@ -296,6 +315,8 @@ public sealed class SubscriptionsViewModel : ObservableObject
         if (SelectedPatient is null)
         {
             ClearForm();
+            if (ReferenceEquals(_loadCts, cts)) _loadCts = null;
+            cts.Dispose();
             return;
         }
 
@@ -329,6 +350,14 @@ public sealed class SubscriptionsViewModel : ObservableObject
         }
         catch (OperationCanceledException)
         {
+        }
+        finally
+        {
+            if (ReferenceEquals(_loadCts, cts))
+            {
+                _loadCts = null;
+            }
+            cts.Dispose();
         }
     }
 
@@ -423,17 +452,17 @@ public sealed class SubscriptionsViewModel : ObservableObject
             return;
         }
 
-        if (!TryParseNonNegativeDecimal(PaidAmountText, out var paid))
+        if (!ClinicValidator.TryParseNonNegativeAmount(PaidAmountText, out var paid))
         {
             ErrorMessage = "أدخل قيمة صحيحة للمبلغ المدفوع.";
             return;
         }
-        if (!TryParseNonNegativeDecimal(RemainingAmountText, out var remaining))
+        if (!ClinicValidator.TryParseNonNegativeAmount(RemainingAmountText, out var remaining))
         {
             ErrorMessage = "أدخل قيمة صحيحة للمبلغ الباقي.";
             return;
         }
-        if (!TryParseNonNegativeInt(ExcuseDaysText, out var excuseDays))
+        if (!ClinicValidator.TryParseNonNegativeInt(ExcuseDaysText, emptyAsZero: true, out var excuseDays))
         {
             ErrorMessage = "أدخل عدداً صحيحاً لأيام الاعتذارات.";
             return;
@@ -497,31 +526,6 @@ public sealed class SubscriptionsViewModel : ObservableObject
         {
             ErrorMessage = ex.Message;
         }
-    }
-
-    private static bool TryParseNonNegativeDecimal(string? raw, out decimal result)
-    {
-        var normalized = ClinicValidator.NormalizeDigitsAndTrim(raw);
-        if (string.IsNullOrEmpty(normalized))
-        {
-            result = 0m;
-            return false;
-        }
-
-        normalized = normalized.Replace('٫', '.').Replace(',', '.');
-        return decimal.TryParse(normalized, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out result)
-               && result >= 0;
-    }
-
-    private static bool TryParseNonNegativeInt(string? raw, out int result)
-    {
-        var normalized = ClinicValidator.NormalizeDigitsAndTrim(raw);
-        if (string.IsNullOrEmpty(normalized))
-        {
-            result = 0;
-            return true;
-        }
-        return int.TryParse(normalized, NumberStyles.Integer, CultureInfo.InvariantCulture, out result) && result >= 0;
     }
 
     private void HandleError(Exception ex)
